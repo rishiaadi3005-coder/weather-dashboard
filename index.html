@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Dashboard</title>
+  <meta name="description" content="Real-time weather dashboard with forecasts, dynamic themes, and glassmorphism design">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌤️</text></svg>">
+</head>
+<body>
+  <!-- Demo Mode Banner -->
+  <div id="demo-banner" class="demo-banner hidden">
+    <div class="demo-banner-content">
+      <span class="demo-banner-icon">🔔</span>
+      <span>Demo Mode — Enter your <strong>OpenWeatherMap API key</strong> for live data</span>
+      <button id="demo-banner-btn" class="demo-banner-action" aria-label="Open settings">Add API Key</button>
+      <button id="demo-banner-close" class="demo-banner-close" aria-label="Close banner">×</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal glass-panel">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button id="modal-close" class="modal-close-btn" aria-label="Close settings">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <label for="api-key-input" class="setting-label">OpenWeatherMap API Key</label>
+          <p class="setting-hint">Get a free key at <a href="https://openweathermap.org/api" target="_blank" rel="noopener">openweathermap.org/api</a></p>
+          <div class="input-group">
+            <input type="text" id="api-key-input" class="setting-input" placeholder="Paste your API key here…">
+            <button id="save-api-key" class="btn btn-primary">Save</button>
+          </div>
+          <p id="api-key-status" class="setting-status"></p>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Temperature Unit</label>
+          <div class="toggle-group">
+            <button class="toggle-btn unit-btn active" data-unit="imperial">°F</button>
+            <button class="toggle-btn unit-btn" data-unit="metric">°C</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">
+          <span class="title-icon">🌤️</span>
+          <span>Weather</span>
+        </h1>
+      </div>
+      <div class="header-center">
+        <div class="search-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="city-search" class="search-input" placeholder="Search city…" autocomplete="off" aria-label="Search for a city">
+          <div id="search-suggestions" class="search-suggestions hidden"></div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="locate-btn" class="icon-btn" title="Detect my location" aria-label="Detect my location">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        </button>
+        <button id="theme-toggle" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="loading-state hidden">
+      <div class="spinner"></div>
+      <p>Fetching weather data…</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="error-state" class="error-state hidden">
+      <div class="error-icon">⚠️</div>
+      <p id="error-message">Something went wrong</p>
+      <button id="error-retry" class="btn btn-primary">Try Again</button>
+    </div>
+
+    <!-- Welcome State (shown before first search) -->
+    <div id="welcome-state" class="welcome-state">
+      <div class="welcome-icon">🌍</div>
+      <h2>Welcome to Weather Dashboard</h2>
+      <p>Search for a city or use your current location to get started</p>
+      <div class="quick-cities">
+        <button class="quick-city-btn" data-city="New York">🗽 New York</button>
+        <button class="quick-city-btn" data-city="London">🏛️ London</button>
+        <button class="quick-city-btn" data-city="Tokyo">🗼 Tokyo</button>
+        <button class="quick-city-btn" data-city="Houston">🤠 Houston</button>
+        <button class="quick-city-btn" data-city="Dallas">⛳ Dallas</button>
+      </div>
+    </div>
+
+    <!-- Weather Content (hidden until a city is loaded) -->
+    <main id="weather-content" class="weather-content hidden">
+      <!-- Current Weather Hero -->
+      <section class="current-weather glass-panel" aria-label="Current weather">
+        <div class="current-main">
+          <div class="current-location">
+            <h2 id="city-name" class="city-name">—</h2>
+            <p id="weather-date" class="weather-date">—</p>
+          </div>
+          <div class="current-temp-group">
+            <span id="weather-icon" class="weather-icon-large" aria-hidden="true">☀️</span>
+            <span id="current-temp" class="current-temp">—</span>
+          </div>
+          <p id="weather-desc" class="weather-desc">—</p>
+          <p id="feels-like" class="feels-like">Feels like —</p>
+        </div>
+        <div class="current-details">
+          <div class="detail-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <div>
+              <span class="detail-label">Humidity</span>
+              <span id="humidity" class="detail-value">—</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            <div>
+              <span class="detail-label">Wind</span>
+              <span id="wind" class="detail-value">—</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <div>
+              <span class="detail-label">Pressure</span>
+              <span id="pressure" class="detail-value">—</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <div>
+              <span class="detail-label">Visibility</span>
+              <span id="visibility" class="detail-value">—</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/></svg>
+            <div>
+              <span class="detail-label">Sunrise</span>
+              <span id="sunrise" class="detail-value">—</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/></svg>
+            <div>
+              <span class="detail-label">Sunset</span>
+              <span id="sunset" class="detail-value">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hourly Forecast -->
+      <section class="hourly-section" aria-label="Hourly forecast">
+        <h3 class="section-title">Hourly Forecast</h3>
+        <div id="hourly-container" class="hourly-scroll"></div>
+      </section>
+
+      <!-- 5-Day Forecast -->
+      <section class="forecast-section" aria-label="5-day forecast">
+        <h3 class="section-title">5-Day Forecast</h3>
+        <div id="forecast-container" class="forecast-grid"></div>
+      </section>
+
+      <!-- Search History -->
+      <section id="history-section" class="history-section hidden" aria-label="Recent searches">
+        <h3 class="section-title">Recent Searches</h3>
+        <div id="history-container" class="history-chips"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
